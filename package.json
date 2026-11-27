@@ -1,0 +1,21 @@
+{
+  "name": "squish-scout-uk",
+  "version": "1.0.0",
+  "description": "GitHub Pages stock finder for UK NeeDoh listings and retailer website checks",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:stock": "node scripts/build.mjs --refresh"
+  },
+  "type": "module",
+  "dependencies": {
+    "htmlparser2": "^12.0.0",
+    "tldts": "^7.6.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  }
+}
