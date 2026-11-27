@@ -3,6 +3,8 @@ import { assessWebsite, parseWebsite } from '../src/site-check.js';
 const $ = id => document.getElementById(id);
 const PAGE_SIZE = 7;
 const REFRESH_MS = 5 * 60_000;
+const WATCH_INTERVAL_MS = 20_000;
+const WATCH_DURATION_MS = 5 * 60_000;
 const MAX_CHECK_AGE_MS = 15 * 60_000;
 const MAX_REPORT_AGE_MS = 30 * 60_000;
 const statusLabels = { in: 'In stock', out: 'Sold out', unknown: 'Check retailer' };
@@ -20,6 +22,8 @@ const ukDay = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short',
 const stockSection = $('stock');
 const shopInput = $('site-url');
 const refreshButton = $('refresh-stock');
+const refreshStatus = $('refresh-status');
+const scanWorkflow = $('scan-workflow');
 const checkButton = $('check-button');
 const nav = [...document.querySelectorAll('.site-nav a')];
 const suggestions = [...document.querySelectorAll('[data-query]')];
@@ -36,6 +40,7 @@ let refreshing = false;
 let refreshFailed = false;
 let lastRequestStarted = 0;
 let refreshTimer;
+let scanWatch;
 let listingMarkup;
 
 const icon = (name, className = '') =>
@@ -130,17 +135,17 @@ function renderStock() {
   $('more-stock').hidden = visible >= matches.length;
 
   const note = $('stock-note');
-  const refreshMessage = 'This page reloads published results every 5 minutes.';
-  const snapshotTime = Date.parse(catalog.generatedAt);
+  const refreshMessage = 'This page looks for a new published scan every 5 minutes.';
+  const snapshotTime = publishedTime(catalog);
   const age = Date.now() - snapshotTime;
   if (refreshFailed) {
     note.textContent = `The latest results could not be loaded. ${refreshMessage}`;
   } else if (Number.isFinite(snapshotTime) && age > MAX_CHECK_AGE_MS) {
-    note.textContent = `The last scan was published at ${formatTime(snapshotTime)} UK time. Check the shop for current availability. ${refreshMessage}`;
-  } else if (catalog.pageScan) {
+    note.textContent = `Latest scan from ${formatTime(snapshotTime)} UK time. Check the shop for current availability. ${refreshMessage}`;
+  } else if (catalog.pageScan && Number.isFinite(snapshotTime)) {
     const scan = catalog.pageScan;
     const limited = scan.limitedShops ? ` ${scan.limitedShops} ${scan.limitedShops === 1 ? 'shop limited' : 'shops limited'} access.` : '';
-    note.textContent = `Published ${formatTime(snapshotTime)} UK time. ${scan.readable} of ${scan.total} product pages read.${limited} ${refreshMessage}`;
+    note.textContent = `Scan from ${formatTime(snapshotTime)} UK time. ${scan.readable} of ${scan.total} product pages read.${limited} ${refreshMessage}`;
   } else if (!initial) {
     note.textContent = `Stock readings appear after the first scheduled scan. ${refreshMessage}`;
   }
@@ -202,28 +207,88 @@ function populateRetailers() {
     `<a href="${escapeHtml(report.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(report.name)}</a>`).join(' and ') + '.' : '';
 }
 
+function showWorkflowLink() {
+  const locationUrl = new URL(location.href);
+  const owner = locationUrl.hostname.match(/^([a-z0-9][a-z0-9-]*)\.github\.io$/i)?.[1];
+  const firstPath = locationUrl.pathname.split('/').find(Boolean);
+  const repo = catalog.githubRepository ?? (owner && `${owner}/${firstPath && firstPath !== 'index.html' ? firstPath : owner + '.github.io'}`);
+  scanWorkflow.hidden = typeof repo !== 'string' || !/^[a-z0-9][a-z0-9-]*\/[a-z0-9_.-]+$/i.test(repo);
+  if (scanWorkflow.hidden) scanWorkflow.removeAttribute('href');
+  else scanWorkflow.href = `https://github.com/${repo}/actions/workflows/pages.yml`;
+}
+
 function formatTime(date) {
   const checked = new Date(date);
   const sameDay = ukDay.format(checked) === ukDay.format();
   return sameDay ? ukTime.format(checked) : `${ukDay.format(checked)}, ${ukTime.format(checked)}`;
 }
 
-async function refreshStock() {
+function publishedTime(snapshot) {
+  return Date.parse(snapshot.generatedAt ?? snapshot.checkedAt);
+}
+
+function setRefreshStatus(message) {
+  if (refreshStatus.textContent !== message) refreshStatus.textContent = message;
+}
+
+function scheduleRefresh() {
+  clearTimeout(refreshTimer);
+  const due = scanWatch ? Math.min(scanWatch.until, Date.now() + WATCH_INTERVAL_MS) : lastRequestStarted + REFRESH_MS;
+  refreshTimer = setTimeout(refreshStock, Math.max(0, due - Date.now()));
+}
+
+function watchForScan() {
+  scanWatch = { previous: publishedTime(catalog), until: Date.now() + WATCH_DURATION_MS };
+  setRefreshStatus('Select Run workflow on GitHub. This page is watching for the published results.');
+  scheduleRefresh();
+}
+
+function reportRefresh(manual, previousTime) {
+  const currentTime = publishedTime(catalog);
+  const hasScan = Number.isFinite(currentTime);
+  const description = hasScan ? `the stock scan from ${formatTime(currentTime)} UK time` : 'saved listings';
+  if (scanWatch) {
+    const arrived = hasScan && (!Number.isFinite(scanWatch.previous) || currentTime > scanWatch.previous);
+    if (arrived || Date.now() >= scanWatch.until) {
+      scanWatch = undefined;
+      setRefreshStatus(arrived ? `Loaded ${description}.` : `Still showing ${description}. Check the workflow status on GitHub.`);
+    } else {
+      setRefreshStatus('Waiting for the new scan to reach GitHub Pages.');
+    }
+    return;
+  }
+  if (refreshFailed) {
+    if (manual || !Number.isFinite(previousTime)) setRefreshStatus(`Could not reload results. Showing ${description}.`);
+  } else if (hasScan && (!Number.isFinite(previousTime) || currentTime > previousTime)) {
+    setRefreshStatus(`Loaded ${description}.`);
+  } else if (manual) {
+    setRefreshStatus(hasScan ? `Still showing ${description}.` : 'Showing saved listings. Run the workflow for a stock scan.');
+  }
+}
+
+async function refreshStock(manual = false) {
   if (refreshing) return;
   refreshing = true;
   lastRequestStarted = Date.now();
   clearTimeout(refreshTimer);
+  const previousTime = publishedTime(catalog);
   refreshButton.disabled = true;
   refreshButton.setAttribute('aria-busy', 'true');
   refreshButton.querySelector('span').textContent = 'Loading results';
+  if (manual) setRefreshStatus('Reloading the latest published results…');
   try {
-    const response = await fetch('./catalog.json', { cache: 'no-store', signal: AbortSignal.timeout(12_000) });
+    const stockUrl = new URL('./catalog.json', location.href);
+    stockUrl.searchParams.set('reload', manual || scanWatch ? lastRequestStarted : Math.floor(lastRequestStarted / REFRESH_MS));
+    const response = await fetch(stockUrl, { cache: 'no-store', signal: AbortSignal.timeout(12_000) });
     if (!response.ok) throw new Error('Stock results unavailable');
     const snapshot = await response.json();
     if (!Array.isArray(snapshot.listings) || !Array.isArray(snapshot.sources)) throw new Error('Invalid stock results');
-    catalog = snapshot;
+    if (!Number.isFinite(previousTime) || publishedTime(snapshot) > previousTime) {
+      catalog = snapshot;
+      populateRetailers();
+      showWorkflowLink();
+    }
     refreshFailed = false;
-    populateRetailers();
   } catch {
     refreshFailed = true;
   } finally {
@@ -231,9 +296,10 @@ async function refreshStock() {
     refreshing = false;
     refreshButton.disabled = false;
     refreshButton.removeAttribute('aria-busy');
-    refreshButton.querySelector('span').textContent = 'Refresh';
+    refreshButton.querySelector('span').textContent = 'Reload results';
     renderStock();
-    refreshTimer = setTimeout(refreshStock, Math.max(0, lastRequestStarted + REFRESH_MS - Date.now()));
+    reportRefresh(manual, previousTime);
+    scheduleRefresh();
   }
 }
 
@@ -357,15 +423,17 @@ $('more-stock').addEventListener('click', () => {
   visible += PAGE_SIZE;
   renderStock();
 });
-refreshButton.addEventListener('click', refreshStock);
+refreshButton.addEventListener('click', () => refreshStock(true));
+scanWorkflow.addEventListener('click', watchForScan);
 $('site-check').addEventListener('submit', checkSite);
 $('footer-coverage').addEventListener('click', () => { $('sources').open = true; });
 nav.forEach(link => link.addEventListener('click', () => setNav(link.hash)));
 window.addEventListener('hashchange', () => setNav(location.hash === '#checker' ? '#checker' : '#stock'));
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && Date.now() - lastRequestStarted >= REFRESH_MS) refreshStock();
+  if (document.visibilityState === 'visible' && (scanWatch || Date.now() - lastRequestStarted >= REFRESH_MS)) refreshStock();
 });
 
 $('product-query').value = query;
 if (location.hash === '#checker') setNav('#checker');
+showWorkflowLink();
 refreshStock();

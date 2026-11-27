@@ -76,8 +76,12 @@
             <p id="stock-summary" aria-live="polite">Loading stock results…</p>
           </div>
           <button type="button" id="refresh-stock" class="button button-outline">
-            <svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span>
+            <svg class="icon"><use href="#i-refresh"/></svg><span>Reload results</span>
           </button>
+        </div>
+        <div class="stock-update">
+          <p id="refresh-status" role="status"></p>
+          <a id="scan-workflow" target="_blank" rel="noopener noreferrer" hidden>Open stock scan workflow</a>
         </div>
         <div class="stock-controls">
           <div class="segmented" role="group" aria-label="Availability">
@@ -114,7 +118,7 @@
         </div>
         <div class="stock-note">
           <svg class="icon"><use href="#i-clock"/></svg>
-          <p id="stock-note">This page reloads published results every 5 minutes.</p>
+          <p id="stock-note">This page looks for a new published scan every 5 minutes.</p>
         </div>
         <details id="sources" class="source-details">
           <summary>Retailer coverage <svg class="icon"><use href="#i-chevron"/></svg></summary>

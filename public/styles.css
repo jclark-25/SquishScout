@@ -233,6 +233,9 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.036em; }
 .section-heading h2, .checker-card h2 { font-weight: 800; line-height: 1.08; }
 .section-heading h2 { font-size: 2.05rem; }
 .section-heading p { margin-top: 4px; color: var(--muted); font-size: .875rem; }
+.stock-update { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: .8125rem; color: var(--muted); }
+.stock-update p:empty { display: none; }
+.stock-update a { font-weight: 650; text-underline-offset: 3px; }
 .button {
   display: inline-flex;
   align-items: center;
