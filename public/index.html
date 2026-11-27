@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https:; img-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="theme-color" content="#f7f8f4">
+  <meta name="description" content="Find NeeDoh stock at UK shops and check unfamiliar retailers for warning signs.">
+  <title>SquishScout — NeeDoh Stock Finder</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="./bricolage.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-brand" viewBox="0 0 24 24"><path d="m5.3 7.4 6-3.2a1.7 1.7 0 0 1 1.5 0l5.9 3.3a1.7 1.7 0 0 1 .9 1.5v6a1.7 1.7 0 0 1-.9 1.5l-5.9 3.4a1.7 1.7 0 0 1-1.6 0l-5.9-3.3a1.7 1.7 0 0 1-.9-1.5V8.9a1.7 1.7 0 0 1 .9-1.5Z"/><path d="m5 8.2 7 4 7-4m-7 4v7.7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15 15 4 4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s7-3.5 7-10.4V5.4L12 2 5 5.4v6.2C5 18.5 12 22 12 22Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 9a7 7 0 1 0-14 0c0 5 7 11 7 11s7-6 7-11Z"/><circle cx="12" cy="9" r="2.1"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 10a7.6 7.6 0 0 0-13-4L4 8.5m0 0V4m0 4.5h4.5m-4 5.5a7.6 7.6 0 0 0 13 4l2.5-2.5m0 0V20m0-4.5h-4.5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13.5a4.2 4.2 0 0 0 6 .2l3-3a4.2 4.2 0 0 0-6-6l-1.5 1.5"/><path d="M14 10.5a4.2 4.2 0 0 0-6-.2l-3 3a4.2 4.2 0 0 0 6 6l1.5-1.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="m3.5 17 4.3-10 4.3 10m-7-3h5.4m3.8-2.5h1.2a3.4 3.4 0 0 1 3.4 3.4V17m0-2.6h-2.7a1.6 1.6 0 0 0 0 3.2c1.1 0 2.1-.4 2.7-1.2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10m-7 5h4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11.5v4m0-7h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12 4 4 9-9"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.6 5.1 3.1 18a1.6 1.6 0 0 0 1.4 2.4h15a1.6 1.6 0 0 0 1.4-2.4L13.4 5.1a1.6 1.6 0 0 0-2.8 0Z"/><path d="M12 9.5v3.5m0 3.5h.01"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1.4 12H3.6L5 8Zm4 1V6a3 3 0 0 1 6 0v3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" aria-label="SquishScout home">
+        <span class="brand-mark"><svg class="icon"><use href="#i-brand"/></svg></span>
+        <span>SquishScout<span class="brand-period">.</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#stock" aria-current="location"><svg class="icon"><use href="#i-search"/></svg>Stock finder</a>
+        <a href="#checker"><svg class="icon"><use href="#i-shield"/></svg>Website checker</a>
+      </nav>
+      <div class="region"><svg class="icon"><use href="#i-pin"/></svg><span>United Kingdom</span><span class="region-short">UK</span></div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-visual" aria-hidden="true"><img src="./hero.webp" alt="" fetchpriority="high" width="1180" height="787"></div>
+      <div class="hero-content">
+        <h1 id="hero-heading">Find your next<br><em>NeeDoh.</em></h1>
+        <p>See what’s in stock at UK shops and check unfamiliar sellers before you buy.</p>
+        <form id="product-search" class="hero-search" role="search">
+          <label class="sr-only" for="product-query">Search NeeDoh listings</label>
+          <svg class="icon"><use href="#i-search"/></svg>
+          <input id="product-query" type="search" placeholder="Try Nice Cube or Gumdrop" maxlength="100" enterkeyhint="search">
+          <button type="submit">Find stock</button>
+        </form>
+        <div class="suggestions" aria-label="Popular searches">
+          <span>Popular</span>
+          <button type="button" data-query="Nice Cube" aria-pressed="false">Nice Cube</button>
+          <button type="button" data-query="Dream Drop" aria-pressed="false">Dream Drop</button>
+          <button type="button" data-query="Gumdrop" aria-pressed="false">Gumdrop</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section id="stock" class="stock-section" aria-labelledby="stock-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="stock-heading">Stock results</h2>
+            <p id="stock-summary" aria-live="polite">Loading stock results…</p>
+          </div>
+          <button type="button" id="refresh-stock" class="button button-outline">
+            <svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span>
+          </button>
+        </div>
+        <div class="stock-controls">
+          <div class="segmented" role="group" aria-label="Availability">
+            <button type="button" data-stock="all" aria-pressed="true">All listings</button>
+            <button type="button" data-stock="in" aria-pressed="false"><span class="availability-dot"></span> In stock</button>
+          </div>
+          <div class="select-wrap">
+            <svg class="icon select-icon"><use href="#i-filter"/></svg>
+            <label class="sr-only" for="retailer-filter">Filter by retailer</label>
+            <select id="retailer-filter"><option value="">All retailers</option></select>
+            <svg class="icon select-chevron"><use href="#i-chevron"/></svg>
+          </div>
+        </div>
+        <div id="active-search" class="active-search" hidden>
+          <span id="active-search-text"></span>
+          <button id="clear-search" type="button" aria-label="Clear product search"><svg class="icon"><use href="#i-close"/></svg></button>
+        </div>
+
+        <div class="stock-card">
+          <div class="listing-table" role="table" aria-label="NeeDoh listings">
+            <div class="listing-head listing-grid" role="row">
+              <span role="columnheader">Product</span><span role="columnheader">Retailer</span><span role="columnheader">Price</span><span role="columnheader">Availability</span><span role="columnheader" class="sr-only">Shop link</span>
+            </div>
+            <div id="listings" role="rowgroup"></div>
+          </div>
+          <div class="empty-state" id="listing-message" role="status">
+            <svg class="icon loading-icon"><use href="#i-refresh"/></svg>
+            <strong>Loading the catalogue</strong>
+            <span>Stock results will appear here.</span>
+          </div>
+          <div id="stock-pager" class="stock-pager" hidden>
+            <span id="shown-count"></span><button id="more-stock" type="button" class="button button-outline">Show more</button>
+          </div>
+        </div>
+        <div class="stock-note">
+          <svg class="icon"><use href="#i-clock"/></svg>
+          <p id="stock-note">This page reloads published results every 5 minutes.</p>
+        </div>
+        <details id="sources" class="source-details">
+          <summary>Retailer coverage <svg class="icon"><use href="#i-chevron"/></svg></summary>
+          <p>Scheduled scans read product pages for “Sold Out” or “Out of stock”. A readable listing without either sign is marked “In stock”. Retailer feeds and dated stock reports cover some unavailable pages.</p>
+          <ul id="retailer-sources"></ul>
+          <p id="report-sources" hidden></p>
+        </details>
+      </section>
+
+      <aside class="side-column" aria-label="Website checker">
+        <section id="checker" class="checker-card" aria-labelledby="checker-heading">
+          <div class="checker-mark"><svg class="icon"><use href="#i-shield"/></svg></div>
+          <h2 id="checker-heading">Website checker</h2>
+          <p class="checker-intro">Found a shop you don’t recognise? Check for warning signs before you buy.</p>
+          <form id="site-check" novalidate>
+            <label for="site-url">Shop website</label>
+            <div class="domain-field">
+              <svg class="icon"><use href="#i-link"/></svg>
+              <input id="site-url" type="text" placeholder="e.g. schylling.com" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="500" required aria-describedby="site-error">
+            </div>
+            <details class="optional-details">
+              <summary><svg class="icon"><use href="#i-plus"/></svg>Add seller details</summary>
+              <label for="seller-address">Business or returns address</label>
+              <textarea id="seller-address" maxlength="600" rows="2" placeholder="Paste the address shown by the shop"></textarea>
+              <label for="seller-title">Listing title</label>
+              <input id="seller-title" type="text" maxlength="180" placeholder="Paste the product title">
+              <label class="checkbox-field"><input id="claims-uk" type="checkbox"> The shop says it is based in the UK</label>
+            </details>
+            <p class="error-message" id="site-error" role="alert" hidden></p>
+            <button type="submit" id="check-button" class="button button-dark">
+              <svg class="icon"><use href="#i-shield"/></svg><span>Check website</span>
+            </button>
+          </form>
+          <div id="check-result" class="check-result" aria-live="polite" hidden></div>
+          <div id="check-explainer" class="check-explainer">
+            <p>What we check</p>
+            <ul>
+              <li><span><svg class="icon"><use href="#i-clock"/></svg></span>Recent domain registration</li>
+              <li><span><svg class="icon"><use href="#i-text"/></svg></span>Lookalike names and spellings</li>
+              <li><span><svg class="icon"><use href="#i-pin"/></svg></span>Seller address and location claims</li>
+            </ul>
+          </div>
+        </section>
+
+        <div class="brand-guide">
+          <span class="guide-icon"><svg class="icon"><use href="#i-bag"/></svg></span>
+          <div><h3>Buying genuine NeeDoh</h3><a href="https://schylling.com/needoh/" target="_blank" rel="noopener noreferrer">Read Schylling’s buying guide</a></div>
+        </div>
+      </aside>
+    </div>
+
+    <noscript><p class="noscript">Turn on JavaScript to search stock and check a website.</p></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <span class="footer-brand">SquishScout<span class="brand-period">.</span></span>
+      <p>Independent UK stock finder. NeeDoh is a trademark of Schylling, Inc.</p>
+      <a href="#sources" id="footer-coverage">Retailer coverage</a>
+    </div>
+  </footer>
+</body>
+</html>
